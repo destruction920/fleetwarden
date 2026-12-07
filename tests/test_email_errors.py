@@ -137,7 +137,8 @@ def test_why_no_reset_email_went_out_is_in_the_activity_log(home, monkeypatch):
     anon.post('/api/auth/forgot', json={'login': 'owner'})
     anon.post('/api/auth/forgot', json={'login': 'somebody'})
     reasons = [e.get('reason') for e in c.get('/api/v1/activity?limit=5').get_json()['entries'] if e['type'] == 'password_reset_requested']
-    assert reasons[:2] == ['no account matches', 'the account has no email address'] and not sent
+    # both recorded; two entries within one clock tick (Windows) may list in either order
+    assert sorted(reasons[:2]) == ['no account matches', 'the account has no email address'] and not sent
 
 
 def test_older_accounts_get_their_username_as_email_when_the_portal_starts(home, monkeypatch):

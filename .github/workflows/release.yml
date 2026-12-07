@@ -59,7 +59,26 @@ jobs:
           merge-multiple: true
       - name: Checksums
         run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Release notes
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          {
+            echo "## Which file do I download?"
+            echo
+            echo "| System | File |"
+            echo "|---|---|"
+            echo "| Windows 10 / 11, Windows Server 2016+ (64-bit) | \`FleetWarden-Setup-$v.exe\` |"
+            echo "| Ubuntu 22.04+, Debian 11+ | \`fleetwarden_${v}-1_amd64.deb\` (ARM: \`_arm64.deb\`) |"
+            echo "| RHEL, Rocky, Alma, Oracle Linux 8+, Amazon Linux 2023, Fedora, openSUSE / SLES 15 | \`fleetwarden-${v}-1.x86_64.rpm\` (ARM: \`.aarch64.rpm\`) |"
+            echo "| Any other Linux (glibc 2.17+) | \`fleetwarden-$v-linux-x86_64.tar.gz\` (ARM: \`-aarch64\`) |"
+            echo "| Docker | \`fleetwarden-$v-docker-amd64.tar.gz\` (ARM: \`-arm64\`), load with \`docker load -i\` |"
+            echo
+            echo "Install steps: [Installation guide](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/installation.md). Checksums: \`SHA256SUMS.txt\`."
+            echo
+            awk -v h="## [$v]" 'index($0, h) == 1 {f=1; next} /^## / && f {exit} f' CHANGELOG.md
+          } > notes.md
+          cat notes.md
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "FleetWarden ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "FleetWarden ${GITHUB_REF_NAME#v}" --notes-file notes.md

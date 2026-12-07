@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
+First public release.
+
 ### Changed
 
 - The project is now called **FleetWarden** (it was DB Fleet Portal). The command is `fleetwarden`, settings use the
@@ -46,3 +50,6 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - The built-in Parameter operator and Database operator roles now act on one server at a time. Use Fleet operator
   for fleet-wide actions.
 - Instructions moved from screens, the installer and configuration files into the documentation.
+
+[Unreleased]: https://github.com/destruction920/fleetwarden/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/destruction920/fleetwarden/releases/tag/v0.1.0

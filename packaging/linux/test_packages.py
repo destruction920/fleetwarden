@@ -66,6 +66,22 @@ TARGETS = {
     'rpm-rocky-9-arm64': ('rockylinux:9', 'linux/arm64', '*.aarch64.rpm', 'rpm -i {p}', 'rpm -Uvh --replacepkgs {p}', 'rpm -e fleetwarden'),
     'rpm-oracle-9': ('oraclelinux:9', 'linux/amd64', '*.x86_64.rpm', 'rpm -i {p}', 'rpm -Uvh --replacepkgs {p}', 'rpm -e fleetwarden'),
 }
+# more distributions, on the images the distribution tests build (tests/testbed/distro); run with --only
+_DEB, _RPM = ('*_amd64.deb', 'dpkg -i {p}', 'dpkg -i {p}', 'dpkg -r fleetwarden'), ('*.x86_64.rpm', 'rpm -i {p}', 'rpm -Uvh --replacepkgs {p}', 'rpm -e fleetwarden')
+MORE = {
+    'deb-debian-11': ('fleetwarden-tb-distro:debian11-postgresql', 'linux/amd64', *_DEB),
+    'deb-ubuntu-22.04': ('fleetwarden-tb-distro:ubuntu2204-postgresql', 'linux/amd64', *_DEB),
+    'rpm-rocky-8': ('fleetwarden-tb-distro:rocky8-postgresql-pgdg', 'linux/amd64', *_RPM),
+    'rpm-oracle-8': ('fleetwarden-tb-distro:oracle8-postgresql-pgdg', 'linux/amd64', *_RPM),
+    'rpm-alma-9': ('fleetwarden-tb-distro:alma9-postgresql-pgdg', 'linux/amd64', *_RPM),
+    'rpm-rhel-9': ('fleetwarden-tb-distro:rhel9-postgresql-pgdg', 'linux/amd64', *_RPM),
+    'rpm-amazon-2023': ('fleetwarden-tb-distro:amazon2023-postgresql', 'linux/amd64', *_RPM),
+    # Fedora's rpm refuses unsigned packages; dnf, the documented command, installs a local one
+    'rpm-fedora': ('fleetwarden-tb-distro:fedora-postgresql', 'linux/amd64', '*.x86_64.rpm', "dnf install -y -q --disablerepo='*' {p}",
+                   "dnf reinstall -y -q --disablerepo='*' {p}", "dnf remove -y -q --disablerepo='*' fleetwarden"),
+    'rpm-opensuse-15.6': ('fleetwarden-tb-distro:opensuse156-postgresql', 'linux/amd64', *_RPM),
+    'rpm-sles-15.6': ('fleetwarden-tb-distro:sles156-postgresql', 'linux/amd64', *_RPM),
+}
 
 
 def package_test(name, image, platform, pattern, install, reinstall, remove):
@@ -84,7 +100,7 @@ def package_test(name, image, platform, pattern, install, reinstall, remove):
         'test -d /var/lib/fleetwarden/runtime || { echo "the data was deleted on removal"; exit 1; }',
         'echo REMOVED-KEEPING-DATA',
     ])
-    r = subprocess.run(['docker', 'run', '--rm', '--platform', platform, '-v', f'{DIST}:/dist:ro', image, 'sh', '-c', script],
+    r = subprocess.run(['docker', 'run', '--rm', '--platform', platform, '-v', f'{DIST}:/dist:ro', '--entrypoint', 'sh', image, '-c', script],
                        capture_output=True, text=True, timeout=900)
     out = (r.stdout + r.stderr).strip()
     if r.returncode != 0 or 'REMOVED-KEEPING-DATA' not in out:
@@ -162,7 +178,7 @@ ALL = [*TARGETS, 'archive', 'docker-amd64', 'docker-arm64']
 
 def main():
     p = argparse.ArgumentParser(description='Install-test the Linux packages in throwaway containers.')
-    p.add_argument('--only', help='comma-separated test names: ' + ', '.join(ALL))
+    p.add_argument('--only', help='comma-separated test names: ' + ', '.join([*ALL, *MORE]))
     a = p.parse_args()
     names = a.only.split(',') if a.only else ALL
     failed = []
@@ -172,7 +188,7 @@ def main():
         elif n.startswith('docker-'):
             err = docker_test(n.split('-', 1)[1])
         else:
-            err = package_test(n, *TARGETS[n])
+            err = package_test(n, *(TARGETS.get(n) or MORE[n]))
         if err:
             failed.append(n)
             print(f'  {n}: FAILED\n{err}\n')

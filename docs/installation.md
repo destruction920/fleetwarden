@@ -3,6 +3,50 @@
 Each copy of the portal is independent. It keeps its own accounts, servers and settings in its *data folder*.
 Nothing is shared between copies, and nothing is sent anywhere.
 
+## Supported systems
+
+### Where the portal runs
+
+| System | Versions | Package |
+|---|---|---|
+| Windows | 10 and 11 (64-bit), Windows Server 2016 and newer | `FleetWarden-Setup-<version>.exe` |
+| Ubuntu | 22.04, 24.04 and newer | `.deb` |
+| Debian | 11, 12 and newer | `.deb` |
+| RHEL, Rocky Linux, AlmaLinux, Oracle Linux | 8, 9 and newer | `.rpm` |
+| Amazon Linux | 2023 | `.rpm` |
+| Fedora | current releases | `.rpm` (install with `dnf`) |
+| openSUSE Leap, SLES | 15 SP6 and newer | `.rpm` |
+| Any other Linux | glibc 2.17 or newer | `.tar.gz` archive |
+| Docker | any Docker host | Docker image |
+
+Linux packages and the Docker image exist for x86_64 (amd64) and ARM64 (aarch64). Each release is install-tested on
+every system in this table except Windows Server; Windows is tested on Windows 11.
+
+Older Linux systems with glibc 2.17 or newer (for example RHEL 7, Ubuntu 20.04, Debian 10) should also work, but are
+not tested.
+
+### What it needs
+
+Nothing to install first. Every package brings its own Python runtime and libraries, so the system's Python version
+does not matter.
+
+- **Linux:** systemd to run it as a service (without systemd, start it with `fleetwarden` yourself). The packages
+  depend only on the tools to create the `fleetwarden` user (`passwd` on Debian and Ubuntu, `useradd` on rpm
+  systems), which every system has. `ca-certificates` is recommended for email over TLS.
+- **Windows:** the .NET Framework 4, included in every supported version.
+- **Disk and memory:** about 70 MB for the program on Windows and 125 MB on Linux. The portal uses about 100 MB of
+  memory at rest, more as you add servers. The data folder grows
+  with the metrics history you keep.
+- **Browser:** any current Chrome, Edge, Firefox or Safari.
+
+The packages are not signed yet. On Fedora, whose `rpm` refuses unsigned packages, install with `dnf` as shown
+below.
+
+### Servers it manages
+
+PostgreSQL, MySQL and MariaDB on Linux, reached over SSH (or Docker, Podman and Kubernetes). Nothing is installed on
+them. See [Getting started](getting-started.md).
+
 ## Windows installer
 
 Run `FleetWarden-Setup-<version>.exe` and accept the administrator prompt. The installer asks two things:
@@ -62,7 +106,7 @@ sudo apt install ./fleetwarden_<version>-1_amd64.deb
 sudo dnf install ./fleetwarden-<version>-1.x86_64.rpm
 ```
 
-On openSUSE and SLES use `sudo zypper install ./fleetwarden-<version>-1.x86_64.rpm`.
+On openSUSE and SLES use `sudo zypper install --allow-unsigned-rpm ./fleetwarden-<version>-1.x86_64.rpm`.
 
 ### What the package sets up
 

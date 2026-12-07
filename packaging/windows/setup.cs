@@ -89,6 +89,12 @@ static class Setup
         if (a.ContainsKey("STAGE")) return Stage(a["STAGE"], a);          // testing: unpack and configure only, no service/registry
         if (a.ContainsKey("SHOTS")) { Wizard.Shots(a["SHOTS"]); return 0; } // testing: draw each page to a PNG
 
+        if (!uninstall && !Environment.Is64BitOperatingSystem)
+        {
+            const string need = "FleetWarden needs 64-bit Windows 10 or 11, or Windows Server 2016 or newer.";
+            if (a.ContainsKey("S")) Console.Error.WriteLine(need); else MessageBox.Show(need, Product.Name);
+            return 1;
+        }
         if (uninstall)
         {
             Options o = Options.Installed() ?? new Options();

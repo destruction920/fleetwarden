@@ -34,11 +34,12 @@ Download the package for your system from the [releases page](https://github.com
 | Windows | run `FleetWarden-Setup-<version>.exe` |
 | Debian, Ubuntu | `sudo apt install ./fleetwarden_<version>-1_amd64.deb` |
 | RHEL, Rocky, Alma, Oracle Linux, Fedora | `sudo dnf install ./fleetwarden-<version>-1.x86_64.rpm` |
-| openSUSE, SLES | `sudo zypper install ./fleetwarden-<version>-1.x86_64.rpm` |
+| openSUSE, SLES | `sudo zypper install --allow-unsigned-rpm ./fleetwarden-<version>-1.x86_64.rpm` |
 | Docker | `docker load -i fleetwarden-<version>-docker-amd64.tar.gz`, then see [Installation](docs/installation.md#docker) |
 | Any other Linux | unpack `fleetwarden-<version>-linux-x86_64.tar.gz` into `/opt` |
 
-Linux packages and the Docker image are also built for ARM64. Every package brings its own Python.
+Linux packages and the Docker image are also built for ARM64. Every package brings its own Python. Supported
+versions: [Installation](docs/installation.md#supported-systems).
 
 **From source** (macOS, or anywhere with Python 3.10+):
 
