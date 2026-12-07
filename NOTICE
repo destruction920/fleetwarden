@@ -1,0 +1,8 @@
+FleetWarden
+Copyright 2026 The FleetWarden contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The Windows installer also contains third-party software (a Python runtime and
+Python packages) under their own licenses. They are listed in
+THIRD-PARTY-NOTICES.txt in the installation folder.

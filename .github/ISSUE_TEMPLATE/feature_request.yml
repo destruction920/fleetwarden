@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an idea or an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what makes it hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: How you would like it to work.
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Database engines it concerns
+      multiple: true
+      options: [PostgreSQL, MySQL, MariaDB, All]

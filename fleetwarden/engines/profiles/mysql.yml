@@ -1,0 +1,68 @@
+schema: 1
+id: mysql
+name: MySQL
+family: mysql
+vendor: Oracle Corporation
+license: GPL-2.0 (Community Edition)
+default_port: 3306
+supported_versions: ["5.7", "8.0", "8.4", "9.0"]
+
+service:
+  unit_candidates:
+    - "mysqld"
+    - "mysql"
+    - "mysql@{version}"
+  reload: false              # the service unit has no reload action; dynamic variables are changed with SET GLOBAL
+  start_timeout_seconds: 300
+  stop_timeout_seconds: 1800
+
+client:
+  binaries: [mysql]
+  bin_dirs:
+    - "/usr/bin"
+    - "/usr/local/mysql/bin"
+    - "/usr/local/bin"
+  os_user: mysql             # the Linux account that runs the server and owns its data folder and error log
+  default_database: mysql
+
+paths:
+  data_dirs:
+    - "/var/lib/mysql"
+  config_files:
+    - "/etc/my.cnf"
+    - "/etc/mysql/my.cnf"
+    - "/etc/mysql/mysql.conf.d/mysqld.cnf"
+
+features:
+  control: true
+  parameters_view: true
+  parameters_set: true       # SET PERSIST (MySQL 8) / SET GLOBAL + the configuration file (MariaDB)
+  sql_query: true
+  health: true
+  backup_status: false       # planned: needs the generic backup module
+
+sql:
+  allowed_first_words: [select, with, show, describe, desc, explain, table, values]
+  denied_words:
+    - load_file
+    - sys_exec
+    - sys_eval
+    - get_lock
+    - release_lock
+    - sleep
+    - benchmark
+    - handler
+    - load
+    - call
+    - do
+  denied_patterns:
+    - "\\binto\\s+(outfile|dumpfile)\\b"
+    - "\\bfor\\s+(update|share)\\b"
+    - "\\block\\s+in\\s+share\\s+mode\\b"
+  lexer:
+    dollar_quotes: false
+    hash_comments: true
+    backslash_escapes: true
+    nested_block_comments: false
+    executable_comments: true      # /*! ... */ is EXECUTED by the server, so it is refused
+    backtick_identifiers: true

@@ -1,0 +1,96 @@
+schema: 1
+id: postgresql
+name: PostgreSQL
+family: postgresql
+vendor: PostgreSQL Global Development Group
+license: PostgreSQL License
+default_port: 5432
+supported_versions: ["12", "13", "14", "15", "16", "17", "18"]
+
+service:
+  # systemd units to try, in order; the first one that exists on the server is used.
+  unit_candidates:
+    - "postgresql-{version}"
+    - "postgresql@{version}-main"
+    - "postgresql"
+  reload: true               # `systemctl reload` re-reads the configuration without a restart
+  start_timeout_seconds: 300
+  stop_timeout_seconds: 1800
+
+client:
+  binaries: [psql]
+  bin_dirs:
+    - "/usr/pgsql-{version}/bin"
+    - "/usr/lib/postgresql/{version}/bin"
+    - "/usr/lib/postgresql{version}/bin"        # SUSE
+    - "/usr/local/pgsql/bin"
+    - "/usr/bin"
+    - "/usr/local/bin"
+  os_user: postgres          # OS account that can connect without a database password
+  default_database: postgres
+
+paths:
+  data_dirs:
+    - "/var/lib/pgsql/{version}/data"
+    - "/var/lib/postgresql/{version}/main"
+    - "/var/lib/pgsql/data"
+    - "/var/lib/postgresql/data"
+  config_files:
+    - "{data_dir}/postgresql.conf"
+    - "/etc/postgresql/{version}/main/postgresql.conf"
+
+features:
+  control: true
+  parameters_view: true
+  parameters_set: true
+  sql_query: true
+  health: true
+  backup_status: true
+
+sql:
+  # The read-only query page accepts exactly one statement starting with one of these words.
+  allowed_first_words: [select, with, show, table, values, explain]
+  # Words that have side effects or expose the server's files even in a read-only session.
+  denied_words:
+    - pg_terminate_backend
+    - pg_cancel_backend
+    - pg_reload_conf
+    - pg_switch_wal
+    - pg_rotate_logfile
+    - pg_promote
+    - pg_create_restore_point
+    - pg_start_backup
+    - pg_stop_backup
+    - pg_backup_start
+    - pg_backup_stop
+    - pg_read_file
+    - pg_read_binary_file
+    - pg_ls_dir
+    - pg_ls_logdir
+    - pg_ls_waldir
+    - pg_stat_file
+    - lo_import
+    - lo_export
+    - lo_unlink
+    - set_config
+    - copy
+    - do
+    - call
+    - nextval
+    - setval
+    - pg_advisory_lock
+    - pg_advisory_xact_lock
+    - pg_replication_slot_advance
+    - pg_drop_replication_slot
+    - pg_wal_replay_pause
+    - pg_wal_replay_resume
+  denied_patterns:
+    - "\\bdblink\\w*"
+    - "\\bpg_create_\\w*_replication_slot\\b"
+  lexer:
+    dollar_quotes: true
+    hash_comments: false
+    backslash_escapes: false
+    nested_block_comments: true
+    executable_comments: false
+    backtick_identifiers: false
